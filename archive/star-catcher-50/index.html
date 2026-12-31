@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#44348d">
+  <title>接星星 · 口袋星星</title>
+  <link rel="icon" href="art/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shell/shell.css">
+  <link rel="stylesheet" href="style.css?v=basket-colors">
+  <script src="../../shell/menu.js" defer></script>
+  <script src="sound.js" defer></script>
+  <script src="further-levels.js" defer></script>
+  <script src="levels.js?v=basket-colors" defer></script>
+  <script src="level-picker.js" defer></script>
+  <script src="chapter-activities.js?v=basket-colors" defer></script>
+  <script src="game.js?v=basket-colors" defer></script>
+</head>
+<body class="game-screen">
+  <main class="game-shell" aria-label="接星星游戏">
+    <div class="game-bar">
+      <button class="menu-toggle" type="button" data-open-menu aria-haspopup="dialog" aria-controls="game-menu"><span aria-hidden="true">☰</span><span>菜单</span></button>
+      <button class="menu-toggle card-hint" id="card-hint" type="button" aria-label="再看目标颜色" hidden><span aria-hidden="true">★</span><span class="card-hint-label" aria-hidden="true">看颜色</span></button>
+      <div class="goal-hud">
+        <strong id="stage-label">第 1 关</strong>
+        <div class="goal-stars" id="goal-stars" role="img" aria-label="收集进度：0 / 3">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+    <div class="playfield" id="playfield" tabindex="0" role="region" aria-label="夜空游戏区" aria-describedby="controls-hint">
+      <img class="sky-planet" src="art/planet.svg" alt="" aria-hidden="true">
+      <div class="sky-sparks" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div>
+      <img class="sky-clouds" src="art/clouds.svg" alt="" aria-hidden="true">
+      <div class="landmark-field" id="landmark-field" aria-hidden="true" hidden></div>
+      <div class="activity-board" id="activity-board" aria-hidden="true" hidden></div>
+      <div class="magnet-status" id="magnet-status" aria-hidden="true" hidden><img src="art/star-magnet.svg" alt=""><span>磁力开启</span></div>
+      <svg class="slide-guides" id="slide-guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="color-board" id="color-board" hidden>
+        <span class="target-star" id="target-star" aria-hidden="true"></span>
+        <div><small>这次接</small><strong id="target-label">金色星星</strong></div>
+      </div>
+      <div class="motion-trails" id="motion-trails" aria-hidden="true"></div>
+      <div class="basket" id="basket" aria-hidden="true">
+        <svg class="magnet-volume" viewBox="0 0 240 160" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="magnet-glass" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop offset="0" stop-color="#8ffff4" stop-opacity=".17"/>
+              <stop offset="1" stop-color="#60f7dd" stop-opacity=".39"/>
+            </linearGradient>
+          </defs>
+          <path d="M4 26a116 22 0 0 1 232 0v108a116 22 0 0 1-232 0Z" fill="url(#magnet-glass)" class="magnet-wall"/>
+          <ellipse cx="120" cy="26" rx="116" ry="22" class="magnet-rim"/>
+          <ellipse cx="120" cy="80" rx="116" ry="22" class="magnet-current"/>
+          <ellipse cx="120" cy="134" rx="116" ry="22" class="magnet-rim magnet-base"/>
+          <path d="M44 42v108m152-108v108M120 48v108" class="magnet-current" fill="none"/>
+        </svg>
+        <div class="basket-art"><img src="art/bunny-rider.svg" alt="" width="180" height="158"></div>
+      </div>
+      <p class="round-feedback" id="round-feedback" aria-hidden="true" hidden></p>
+      <p class="guide" id="guide" aria-hidden="true" hidden><span>←</span><svg viewBox="0 0 32 32" width="23" height="23" fill="none"><path d="M12 18V7a2.5 2.5 0 0 1 5 0v9l2-.8 6 2.5c1 .4 1.4 1.2 1.2 2.2l-1.1 6.4c-.2 1.3-1.2 2.2-2.5 2.2h-8c-1 0-1.8-.4-2.4-1.2l-5-6.2a2.5 2.5 0 0 1 3.7-3.4l1.1 1.3Z" fill="#ffb8d2" stroke="#743a78" stroke-width="1.8" stroke-linejoin="round"/></svg> 拖动小兔 <span>→</span></p>
+      <div class="color-transitions" id="color-transitions" aria-hidden="true"></div>
+      <div class="pieces" id="pieces" aria-hidden="true"></div>
+      <div class="basket" id="basin" aria-hidden="true"><img src="art/bunny-basin.svg" alt="" width="180" height="158"><span class="basket-colors" id="basket-colors" hidden></span></div>
+      <div class="bursts" id="bursts" aria-hidden="true"></div>
+      <div class="energy-effects" id="energy-effects" aria-hidden="true"></div>
+      <div class="reactions" id="reactions" aria-hidden="true"></div>
+      <div class="overlay" id="overlay">
+        <div class="overlay-card">
+          <div class="sticker" aria-hidden="true"><img class="hero-bunny" src="art/bunny.svg" alt=""><span class="hero-star" id="hero-sticker"></span><span class="sticker-spark">✦</span></div>
+          <p class="overlay-kicker" id="overlay-kicker">第 1 关 · 热身</p>
+          <h1 id="overlay-title">小兔接星星</h1>
+          <p id="overlay-copy">帮小兔接住 3 颗星星！</p>
+          <section class="round-results" id="round-results" aria-labelledby="round-results-title" hidden>
+            <h2 id="round-results-title">本局成绩</h2>
+            <dl id="round-result-values"></dl>
+          </section>
+          <div class="route-choices" id="route-choices" hidden></div>
+          <div class="overlay-actions">
+            <button class="start-button" id="action" type="button">开始玩</button>
+            <button class="level-trigger" id="replay-round" type="button" hidden>↻ 重玩本关</button>
+            <button class="level-trigger" id="overlay-levels" type="button" aria-haspopup="dialog" aria-controls="game-menu">选择关卡</button>
+          </div>
+          <footer class="result-tools" id="result-tools" hidden>
+            <a class="save-result" id="save-result" hidden>保存成绩图片 <span aria-hidden="true">↓</span></a>
+          </footer>
+          <p id="controls-hint" class="controls-hint"><span aria-hidden="true">←</span> 左右拖动小兔 <span aria-hidden="true">→</span><span class="sr-only">，也可以使用键盘左右方向键。</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </main>
+  <dialog class="game-menu" id="game-menu" aria-labelledby="menu-title">
+    <p class="menu-kicker" aria-hidden="true">✦ &nbsp; POCKET STARS &nbsp; ✦</p>
+    <h2 id="menu-title">游戏菜单</h2>
+    <div id="menu-home">
+      <form method="dialog"><button class="menu-option menu-primary" autofocus>关闭菜单</button></form>
+      <button class="menu-option" type="button" id="menu-levels">选择关卡</button>
+      <button class="menu-option" type="button" id="test-levels" aria-pressed="false" hidden>测试选关：关</button>
+      <button class="menu-option" type="button" id="sound-toggle" aria-pressed="true" hidden>游戏音效：开</button>
+      <button class="menu-option" type="button" id="ambience-toggle" aria-pressed="true" hidden>背景环境声：开</button>
+      <button class="menu-option" type="button" data-fullscreen hidden>进入全屏</button>
+      <a class="menu-option" href="../../index.html">← 返回游戏大厅</a>
+      <p class="menu-status" role="status"></p>
+    </div>
+    <div id="level-panel" hidden>
+      <p class="level-note" id="level-note">点一幅图，看看里面的关卡。</p>
+      <div class="chapter-grid" id="chapter-grid"></div>
+      <div class="level-list" id="level-list" hidden></div>
+      <div class="picker-actions">
+        <button class="menu-option" type="button" id="leave-levels">← 返回菜单</button>
+        <form method="dialog"><button class="menu-option" type="submit">关闭选关</button></form>
+      </div>
+    </div>
+  </dialog>
+  <template id="star-template">
+    <svg class="game-star" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M41 14q9-13 18 0l9 17 20 4q14 3 7 16L80 66l3 17q3 15-12 13L50 86 29 96q-15 2-12-13l3-17L5 51q-7-13 7-16l20-4Z" fill="var(--star-edge)" stroke="#392657" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M43 20q7-10 14 0l9 16 18 4q8 2 4 8L73 63l4 19q1 8-7 5l-20-9-20 9q-8 3-7-5l4-19L12 48q-4-6 4-8l18-4Z" fill="var(--star-fill)"/>
+      <path d="M39 34l7-13q2-4 5-3M16 44l12-2" fill="none" stroke="#fff8dd" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+      <ellipse cx="37" cy="54" rx="6.8" ry="8.1" fill="#38244e"/><ellipse cx="63" cy="54" rx="6.8" ry="8.1" fill="#38244e"/>
+      <circle cx="35" cy="51" r="2.4" fill="#fff"/><circle cx="61" cy="51" r="2.4" fill="#fff"/>
+      <path d="M43 64h14a7 7 0 0 1-14 0Z" fill="#38244e"/><path d="M46 69q4-4 8 0" fill="#ff8eaf"/>
+      <ellipse cx="26" cy="63" rx="5" ry="2.7" fill="#ffeff4" opacity=".8"/><ellipse cx="74" cy="63" rx="5" ry="2.7" fill="#ffeff4" opacity=".8"/>
+    </svg>
+  </template>
+  <noscript><a class="no-script" href="../../index.html">请启用 JavaScript，或返回游戏大厅。</a></noscript>
+</body>

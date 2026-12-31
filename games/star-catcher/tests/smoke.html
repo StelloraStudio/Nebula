@@ -1,0 +1,247 @@
+<!doctype html><meta charset="utf-8"><title>山坡页面回归</title>
+<style>body{margin:0}iframe{border:none;display:block}</style>
+<div id="report"></div>
+<script>
+(async()=>{
+ const report=document.getElementById("report");
+ if(!["localhost","127.0.0.1"].includes(location.hostname)){report.textContent="仅供本机 HTTP 回归";return}
+ const check=(v,msg)=>{if(!v)throw Error(msg)};
+ for(const [w,h] of [[568,320],[390,844],[1024,768],[1280,720],[1440,600]]){
+   if(location.search && !location.search.includes(String(w)))continue;
+   const f=document.createElement("iframe");f.width=w;f.height=h;
+   f.src=(location.search.includes("offline")?"../dist/小兔接星星.html":"../index.html")+"?test=1";
+   const load=new Promise(res=>f.onload=res);document.body.append(f);await load;
+   const a=f.contentWindow,d=f.contentDocument;
+   a.requestAnimationFrame=()=>0;
+   const get=code=>a.eval(code);
+   if(location.search.includes("postcard")){
+     get("start(0);for(let i=0;i<3;i++){run.move(run.items[0].x);run.advance(run.items[0].at-run.t)}shelf.finish(run);finish()");
+     report.textContent="1-1";
+     break;
+   }
+   if(location.search.includes("scores")){
+     const sheet=document.createElement("canvas");
+     sheet.width=1136;sheet.height=640;
+     const pen=sheet.getContext("2d");
+     document.body.append(sheet);
+     f.style.position="absolute";f.style.left="-5000px";
+     for(const [i,level] of [0,6,27,-1].entries()){
+       get("start("+level+")");
+       get(`{
+         if(run.level.arcade){
+           run.hits=1298;run.bestCombo=153;run.misses=12;run.wrong=3;run.t=3840;
+           run.endArcade();
+         }else{
+           while(!run.over&&run.t<120){
+             run.move(run.items[0].x);run.advance(run.items[0].at-run.t);
+           }
+           if(index===6){run.wrong=12;run.misses=103;run.t=354;run.clean=false;}
+         }
+         shelf.finish(run);finish();
+       }`);
+       const pressResult=name=>d.querySelector('[aria-label="'+name+'"]').click();
+       const original=get("photoURL");
+       pressResult("成绩详情");
+       check(get("detailsOpen"),"expand");
+       if(i!==1)pressResult("收起成绩");
+       check(original===get("photoURL"),"photo unchanged");
+       pen.drawImage(i===2?get("photo"):d.querySelector("#view"),i%2*568,Math.floor(i/2)*320,568,320);
+     }
+     get(`{
+       const labels=[];
+       resultPanel({rect(){},words(...args){labels.push(args)}},337);
+       if(labels.length!==10)throw Error("arcade labels");
+       for(let n=0;n<5;n++){
+         const [label,x,y]=labels[2*n], [value,vx,vy]=labels[2*n+1];
+         if(vx!==x||vy-y<30||x!==256+n*152)throw Error("score column "+label+" "+value);
+       }
+     }`);
+     report.textContent="PASS Story · long values · PNG · arcade";
+     break;
+   }
+   if(location.search.includes("bounce")){
+     const sheet=document.createElement("canvas");
+     sheet.width=1000;sheet.height=846;
+     const pen=sheet.getContext("2d");
+     document.body.append(sheet);
+     f.style.position="absolute";f.style.left="-5000px";
+     get("prefs.reduce=false;start(15);run.move(run.items[0].x);run.advance(run.items[0].at-.1)");
+     for(const [i,dt] of [.0,.11,.15,.17,.36,1.1].entries()){
+       get("run.advance("+dt+");render()");
+       if(i===1){
+         get("togglePause();frame(previous+85);togglePause()");
+         check(get("run.wrong===1&&run.hits===0&&run.rejection.tag==='H'"),"first wrong");
+       }
+       if(i===4)get("run.move(run.items.find(a=>a.tag===run.want).x)");
+       pen.drawImage(d.querySelector("#view"),i%2*500,Math.floor(i/2)*282,500,281);
+     }
+     check(get("run.hits===1&&run.wrong===1&&run.misses===0"),"recover");
+     report.textContent="PASS wrong → same group recovered";
+     break;
+   }
+   if(location.search.includes("tree")){
+     const sheet=document.createElement("canvas");
+     sheet.width=1000;sheet.height=846;
+     const pen=sheet.getContext("2d");
+     document.body.append(sheet);
+     f.style.position="absolute";f.style.left="-5000px";
+     for(const [n,code] of ["start(30)","start(30);take()","start(33);take()","start(33);take();take()","start(34);take();take()","start(34);take();take();take(1)"].entries()){
+       get("{function take(i=0){run.move(run.items.filter(a=>!run.want||a.tag===run.want)[i].x);run.advance(run.items[0].at-run.t)}"+code+";run.advance(1.55);render()}");
+       pen.drawImage(d.querySelector("#view"),n%2*500,Math.floor(n/2)*282,500,281);
+     }
+     break;
+   }
+   if(/stones|picnic/.test(location.search)){
+     const sheet=document.createElement("canvas");
+     sheet.width=1000;sheet.height=846;
+     const pen=sheet.getContext("2d");
+     document.body.append(sheet);
+     f.style.position="absolute";f.style.left="-5000px";
+     const snap=(n,code)=>{
+       get(code+";render()");
+       pen.drawImage(d.querySelector("canvas"),n%2*500,Math.floor(n/2)*282,500,281);
+     };
+     if(location.search.includes("picnic")){
+       snap(0,"prefs.reduce=false;start(2)");
+       for(let i=1;i<=5;i++){
+         get("run.move(run.items[0].x);run.advance(run.items[0].at-run.t);run.advance(1.3)");
+         if(i===2||i===5)snap(i===2?1:2,"");
+       }
+       snap(3,"run.move(run.items[0].x);run.advance(run.items[0].at-run.t);outro=1.12");
+       snap(4,"outro=1.56");
+       snap(5,"finish()");
+       report.textContent="1-3";break;
+     }
+     snap(0,"prefs.reduce=false");
+     snap(1,"start(1);run.advance(1.4)");
+     snap(2,"run.advance(1.8);run.advance(1);run.move(22);motion.update(22,.085)");
+     snap(3,"run.advance(2.2);run.move(50);run.advance(3.2);run.move(78);run.advance(3.2);run.move(22);run.advance(3.2);outro=1.52;motion.update(22,.7)");
+     snap(4,"finish()");
+     snap(5,"start(1);motion.update(50,5.25);run.advance(1.7)");
+     report.textContent="Stone and motion preview";break;
+   }
+   const press=name=>d.querySelector('[aria-label="'+name+'"]').click();
+   const pointer=(type,x)=>{
+     const canvas=d.querySelector("canvas"),box=d.getElementById("stage").getBoundingClientRect();
+     const p=(560+8.6*(x-50))/1120;
+     canvas.dispatchEvent(new a.PointerEvent(type,{pointerId:6,clientX:box.left+box.width*(w<h?.5:p),clientY:box.top+box.height*(w<h?p:.5)}));
+   };
+   check(get("preview && spin==="+(w<h)),"orientation");
+   const bounds=d.querySelector("canvas").getBoundingClientRect();
+   check(bounds.width>=w-.5&&bounds.height>=h-.5,"full viewport");
+   for(const b of d.querySelectorAll("button")){
+     const r=b.getBoundingClientRect();
+     check(r.left>=0&&r.top>=0&&r.right<=w&&r.bottom<=h,"button");
+   }
+   check(d.querySelectorAll(".world .level").length===8,"world");
+   check(!d.querySelector('[aria-label="减少动态"],[aria-label="恢复动态"]'),"removed motion control");
+   const difficulty=location.search.includes("hard")?2:location.search.includes("easy")?0:1;
+   if(location.search.includes("layout")){
+     const sheet=document.createElement("canvas");
+     sheet.width=1000;sheet.height=846;
+     const pen=sheet.getContext("2d");
+     document.body.append(sheet);
+     f.style.position="absolute";f.style.left="-5000px";
+     const snap=(n,code)=>{
+       get(code+";render()");
+       pen.drawImage(d.querySelector("#view"),n%2*500,Math.floor(n/2)*282,500,281);
+     };
+     snap(0,"prefs.difficulty=2;start(3);run.advance(2.58)");
+     snap(1,"start(21);run.advance(3)");
+     snap(2,"start(40);run.advance(1.6)");
+     snap(3,"start(-2);run.advance(2.2)");
+     snap(4,"start(0);for(let i=0;i<3;i++){run.move(run.items[0].x);run.advance(run.items[0].at-run.t)}finish()");
+     snap(5,"start(47);run.advance(1.5)");
+     break;
+   }
+   press("星星冒险");
+   press(get("challenge.modes["+difficulty+"].name+'   ·   最多 '+challenge.modes["+difficulty+"].limit+' 颗'"));
+   check(get("prefs.difficulty")==difficulty,"difficulty");
+   press("星雨乐园");press("自由星雨");press("暂停");press("结束并结算");press("星雨乐园");
+   press("星雨挑战");
+   get("for(let j=0;j<5;j++){run.move(run.items[0].x>50?12:88);run.advance(run.items[0].at-run.t-.04);frame(previous+65)}outro=2;frame(previous+50)");
+   check(get("mode==='result'&&run.lives===0&&prefs.cleared.length===0"),"arcade");
+   press("主题地图");press("星光小山坡");
+   get("prefs.medals.wake=[true,true,false];prefs.cleared=['wake'];menu();render()");
+   check(get("hills.reduce((n,v)=>n+medalCount(v),0)")===2,"medal total");
+   get("prefs.cleared=[];menu();render()");
+   const layout=()=>Array.from(d.querySelectorAll(".level"),b=>[b.offsetLeft,b.offsetTop]);
+   const cells=layout();
+   check(cells.length===6&&cells.every(([x,y],i)=>x===cells[i%3][0]&&y===cells[i<3?0:3][1]),"level order");
+   get("prefs.cleared=hills.map(v=>v.id);menu();render()");
+   check(d.querySelectorAll(".cleared").length===6&&JSON.stringify(cells)===JSON.stringify(layout()),"complete map");
+   if(location.search.includes("complete")){report.textContent="PASS";break}
+   get("prefs.cleared=[];menu();render()");
+   press("声音设置");press("静音");press("完成");press("开始旅行");
+   check(get("prefs.quiet"),"silent");
+   pointer("pointerdown",78);check(Math.abs(get("run.x")-78)<.1,"tap");
+   pointer("pointermove",22);check(Math.abs(get("run.x")-22)<.1,"drag");
+   pointer("pointerup",22);
+   a.dispatchEvent(new a.KeyboardEvent("keydown",{key:"ArrowRight"}));
+   check(get("run.x>24"),"key");
+   press("暂停");const t=get("run.t");get("frame(previous+40)");check(get("run.t")===t,"paused");
+   press("继续玩");
+   check(get("roads.play.points.slice(1,-1).every(([x,y],i)=>{const [a,b]=destination('stones',i+1);return x===a&&y===b})"),"lamp destinations");
+   const full=location.search.includes("full");
+   if(location.search.includes("still"))get("prefs.reduce=true");
+   const limit=full?48:6;
+   const cards=new Set();
+   const gallery=location.search.includes("gallery");
+   if(gallery||full)f.style.position="absolute",f.style.left="-5000px";
+   const live=location.search.includes("live");
+   const page=Number(new URLSearchParams(location.search).get("sheet")||0);
+   const capture=source=>{
+     const img=document.createElement("canvas");
+     img.width=360;img.height=203;
+     img.getContext("2d").drawImage(source,0,0,img.width,img.height);
+     document.body.append(img);
+   };
+   for(let i=0;i<limit;i++){
+     if(full&&i%6===0){
+       check(get("index")==i,"cross chapter "+i);
+       press("选关");press("主题地图");press(get("chapters["+i/6+"]"));
+       check(d.querySelectorAll(".level").length===6,"chapter cards");
+       press(get("hills["+i+"].title"));
+     }
+     if(live&&Math.floor(i/12)===page){
+       get("run.advance(1.2);render()");capture(d.getElementById("view"));
+     }
+     check(get("index")==i,"sequence");
+     for(let k=0;k<40&&!get("run.over");k++){
+       get(`{
+         const r=run;
+         if(r.rain)r.advance(Math.max(0,r.items[0].at-r.t-1.6));
+         const v=r.items.filter(a=>!r.want||a.tag===r.want);
+         r.move(r.charged&&v.length===2?(v[0].x+v[1].x)/2:v[0].x);
+         r.advance(Math.max(0,r.items[0].at-r.t-.04));
+         render();frame(previous+65);
+       }`);
+     }
+     check(get("mode==='play' && (prefs.reduce||sceneAt(run,outro,false).flights.length>=1)"),"last flight");
+     press("暂停");get("frame(previous+80)");check(get("outro===0"),"outro frozen");press("继续玩");
+     get("outro=.68;render()");
+     check(get("sceneAt(run,outro,prefs.reduce).landed===run.hits"),"arrival");
+     get("outro=1.8;frame(previous+60)");
+     check(get("mode")==="result","result");
+     check(get("run.misses===0 && run.wrong===0"),"flawless "+i);
+     cards.add(get("photoURL"));
+     if(gallery&&!live&&Math.floor(i/12)===page)capture(get("photo"));
+     check(d.querySelector("a").href.startsWith("data:image/png;base64,iVBOR"),"PNG");
+     if(i===4){
+       const left=get("photoURL");
+       press("再玩一次");
+       get("for(let i=0;i<4;i++){run.move(run.items[1].x);run.advance(run.items[0].at-run.t)}outro=2;frame(previous+40)");
+       check(get("photoURL")!==left,"garden photo must follow current choices");
+     }
+     if(i===limit-1){press("再玩一次");check(get("run.hits===0"),"replay");press("选关")}
+     else press("下一关");
+   }
+   check(cards.size===limit,"cards");
+   report.textContent+="PASS "+limit+" levels "+w+"x"+h+" ";
+   if(gallery||full){f.remove();continue}
+   if(w===1280||location.search){
+     press("星星花园");get("run.advance(1.7);render()")
+   }else f.remove();
+ }
+})().catch(err=>document.getElementById("report").textContent+="FAIL "+err.stack);
+</script>

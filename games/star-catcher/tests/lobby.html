@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>大厅往返检查</title>
+<div id="status">…</div>
+<iframe width="850" height="478" title="大厅"></iframe>
+<script>
+"use strict";
+const statusLine=document.getElementById("status");
+const frame=document.querySelector("iframe");
+const lobby=new URL("../../../index.html",location.href);
+const game=new URL("../index.html",location.href);
+let step=0;
+function check(value,message){
+  if(!value)throw new Error(message);
+}
+frame.onload=()=>{
+  try{
+    const doc=frame.contentDocument;
+    if(step===1){
+      check(doc.URL===game.href,"游戏入口路径");
+      check(doc.querySelectorAll(".world .level").length===8,"主题数量");
+      check(!doc.querySelector('[aria-label="减少动态"]'),"旧按钮");
+      step++;
+      doc.querySelector('[aria-label="返回大厅"]').click();
+    }else{
+      check(doc.URL===lobby.href,"大厅路径");
+      check(doc.querySelector(".tile-cover").naturalWidth,"封面加载");
+      if(step===0){
+        step++;
+        doc.querySelector(".game-tile").click();
+      }else statusLine.textContent="PASS Lobby → 8 chapters → Lobby";
+    }
+  }catch(error){statusLine.textContent="FAIL "+error}
+};
+if(["127.0.0.1","localhost","[::1]"].includes(location.hostname))frame.src=lobby.href;
+</script>

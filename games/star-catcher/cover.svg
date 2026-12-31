@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#342e79"/><stop offset=".54" stop-color="#8a6abd"/><stop offset="1" stop-color="#ffbf9b"/>
+    </linearGradient>
+    <path id="star" d="M0-41 13-16 41-11 21 9 25 37 0 24-25 37-21 9-41-11-13-16Z" fill="#ffda50" stroke="#fff4b1" stroke-width="5" stroke-linejoin="round"/>
+  </defs>
+  <rect x="-900" width="2440" height="360" fill="url(#sky)"/>
+  <circle cx="500" cy="96" r="52" fill="#fff3c4"/>
+  <path d="M-900 220H-200L0 241Q135 119 341 262Q528 135 640 218L900 255H1540V360H-900" fill="#49628a"/>
+  <path d="M-900 245H-200L0 248Q161 307 336 273T640 258L900 270H1540V360H-900" fill="#418a84"/>
+  <g fill="#fff9dc">
+    <circle cx="87" cy="85" r="4"/><circle cx="218" cy="57" r="3"/><circle cx="394" cy="101" r="5"/>
+    <circle cx="586" cy="117" r="3"/><circle cx="418" cy="185" r="4"/><circle cx="131" cy="199" r="3"/>
+  </g>
+  <use href="#star" transform="translate(155 125) rotate(-13)"/>
+  <use href="#star" transform="translate(470 203) scale(.6) rotate(15)"/>
+  <g stroke="#452e56" stroke-width="7" fill="#fff7eb">
+    <ellipse cx="273" cy="145" rx="29" ry="81" transform="rotate(-16 273 145)"/>
+    <ellipse cx="363" cy="145" rx="29" ry="81" transform="rotate(16 363 145)"/>
+    <g fill="#ffaea9" stroke="none">
+      <ellipse cx="273" cy="145" rx="13" ry="61" transform="rotate(-16 273 145)"/>
+      <ellipse cx="363" cy="145" rx="13" ry="61" transform="rotate(16 363 145)"/>
+    </g>
+    <ellipse cx="318" cy="224" rx="107" ry="81"/>
+    <path d="M276 220q10-19 20 0m44 0q10-19 20 0m-52 10q10 14 20 0" fill="none" stroke-linecap="round"/>
+    <g stroke="none" fill="#ff9e9a"><ellipse cx="255" cy="234" rx="17" ry="9"/><ellipse cx="381" cy="234" rx="17" ry="9"/></g>
+    <path d="M198 262H438L419 332H217Z" fill="#f79554"/>
+    <rect x="187" y="255" width="262" height="24" rx="12" fill="#ffca68"/>
+    <circle cx="211" cy="278" r="17"/><circle cx="425" cy="278" r="17"/>
+  </g>
+  <use href="#star" transform="translate(318 301) scale(.64)"/>
+</svg>
